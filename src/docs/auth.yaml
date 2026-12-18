@@ -1,0 +1,106 @@
+paths:
+  /auth/register:
+    post:
+      summary: Register a new student user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password]
+              properties:
+                fullName:
+                  type: string
+                  example: New Student
+                email:
+                  type: string
+                  format: email
+                  example: student_new@course.com
+                password:
+                  type: string
+                  minLength: 6
+                  example: password123
+      responses:
+        '201':
+          description: User registered successfully (sets refresh_token HttpOnly cookie)
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: Login user and receive access token + refresh cookie
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: alex@course.com
+                password:
+                  type: string
+                  example: password123
+      responses:
+        '200':
+          description: Logged in successfully
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user profile
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token cookie and issue new access token
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: New access token generated and refresh cookie rotated
+        '401':
+          description: Missing or invalid refresh token
+
+  /auth/logout:
+    post:
+      summary: Logout user, revoke refresh token in Redis, and clear cookie
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Logged out successfully

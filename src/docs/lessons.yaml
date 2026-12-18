@@ -1,0 +1,130 @@
+paths:
+  /courses/{courseId}/lessons:
+    get:
+      summary: Get all lessons of a course (Enrolled student, Owner, or Admin)
+      tags: [Lessons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ordered list of lessons
+        '403':
+          description: Not enrolled in the course
+
+    post:
+      summary: Add a new lesson to a course (Owner or Admin)
+      tags: [Lessons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content, duration]
+              properties:
+                title:
+                  type: string
+                  example: 01. Architecture Overview
+                content:
+                  type: string
+                  example: Deep dive into Event Loop.
+                videoUrl:
+                  type: string
+                  format: uri
+                  example: https://example.com/video1.mp4
+                duration:
+                  type: integer
+                  example: 25
+                order:
+                  type: integer
+                  example: 1
+      responses:
+        '201':
+          description: Lesson created successfully
+        '409':
+          description: Lesson order already exists
+
+  /lessons/{id}:
+    get:
+      summary: Get single lesson by ID (Enrolled student, Owner, or Admin)
+      tags: [Lessons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lesson details
+        '403':
+          description: Not enrolled
+        '404':
+          description: Lesson not found
+
+    put:
+      summary: Update lesson (Owner or Admin)
+      tags: [Lessons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                videoUrl:
+                  type: string
+                  format: uri
+                duration:
+                  type: integer
+      responses:
+        '200':
+          description: Lesson updated successfully
+
+    delete:
+      summary: Delete lesson (Owner or Admin)
+      tags: [Lessons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lesson deleted successfully

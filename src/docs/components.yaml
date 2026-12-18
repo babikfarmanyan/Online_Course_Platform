@@ -1,0 +1,143 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        fullName:
+          type: string
+          example: Student Alex
+        email:
+          type: string
+          format: email
+          example: alex@course.com
+        role:
+          type: string
+          enum: [admin, instructor, student]
+          example: student
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        title:
+          type: string
+          example: Node.js & Express Deep Dive
+        description:
+          type: string
+          example: Complete guide to building REST APIs with Express and Sequelize
+        category:
+          type: string
+          example: Web Development
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          example: beginner
+        price:
+          type: number
+          format: float
+          example: 49.99
+        isPublished:
+          type: boolean
+          example: true
+        instructorId:
+          type: integer
+          example: 2
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          example: Environment Setup and Node.js basics
+        content:
+          type: string
+          example: Welcome to Node.js backend architecture setup.
+        videoUrl:
+          type: string
+          format: uri
+          nullable: true
+          example: https://example.com/videos/lesson1
+        duration:
+          type: integer
+          example: 15
+        order:
+          type: integer
+          example: 1
+        courseId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Enrollment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: integer
+          example: 3
+        courseId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [active, completed, cancelled]
+          example: active
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 50
+        enrolledAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        statusCode:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: Invalid input data provided.
